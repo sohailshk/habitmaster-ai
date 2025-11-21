@@ -11,6 +11,8 @@ import HabitDetail from "@/pages/habit-detail";
 import Analytics from "@/pages/analytics";
 import AICoach from "@/pages/ai-coach";
 import Financial from "@/pages/financial";
+import Templates from "@/pages/templates";
+import Achievements from "@/pages/achievements";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -24,6 +26,8 @@ function Router() {
       <Route path="/analytics" component={Analytics} />
       <Route path="/ai-coach" component={AICoach} />
       <Route path="/financial" component={Financial} />
+      <Route path="/templates" component={Templates} />
+      <Route path="/achievements" component={Achievements} />
       <Route component={NotFound} />
     </Switch>
   );

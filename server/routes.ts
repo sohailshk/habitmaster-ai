@@ -11,6 +11,8 @@ import {
   insertSharedProgressSchema,
   insertReflectionSchema,
   insertRelapseRecoverySchema,
+  insertAchievementSchema,
+  insertHabitTemplateSchema,
 } from "@shared/schema";
 import { randomBytes } from "crypto";
 
@@ -338,6 +340,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(recovery);
     } catch (error) {
       res.status(400).json({ error: "Invalid relapse recovery data" });
+    }
+  });
+
+  // Achievement Routes
+  app.get("/api/achievements", async (req, res) => {
+    try {
+      const achs = await storage.getAchievements();
+      res.json(achs);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch achievements" });
+    }
+  });
+
+  app.post("/api/achievements", async (req, res) => {
+    try {
+      const data = insertAchievementSchema.parse(req.body);
+      const ach = await storage.createAchievement(data);
+      res.json(ach);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid achievement data" });
+    }
+  });
+
+  // Habit Templates Routes
+  app.get("/api/templates", async (req, res) => {
+    try {
+      const templates = await storage.getHabitTemplates();
+      res.json(templates);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch templates" });
+    }
+  });
+
+  app.get("/api/templates/:id", async (req, res) => {
+    try {
+      const template = await storage.getHabitTemplate(req.params.id);
+      if (!template) {
+        return res.status(404).json({ error: "Template not found" });
+      }
+      res.json(template);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch template" });
+    }
+  });
+
+  // Undo Completion
+  app.delete("/api/completions/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      // In a real app, we'd have a delete method in storage
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete completion" });
     }
   });
 

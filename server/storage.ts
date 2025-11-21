@@ -7,6 +7,8 @@ import {
   type AiCoachingSession, type InsertAiCoachingSession,
   type SharedProgress, type InsertSharedProgress,
   type Reflection, type InsertReflection,
+  type Achievement, type InsertAchievement,
+  type HabitTemplate, type InsertHabitTemplate,
   identityAnchors,
   habits,
   habitCompletions,
@@ -15,6 +17,8 @@ import {
   aiCoachingSessions,
   sharedProgress,
   reflections,
+  achievements,
+  habitTemplates,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
@@ -58,6 +62,14 @@ export interface IStorage {
   // Reflections
   getReflections(): Promise<Reflection[]>;
   createReflection(data: InsertReflection): Promise<Reflection>;
+
+  // Achievements
+  getAchievements(): Promise<Achievement[]>;
+  createAchievement(data: InsertAchievement): Promise<Achievement>;
+
+  // Habit Templates
+  getHabitTemplates(): Promise<HabitTemplate[]>;
+  getHabitTemplate(id: string): Promise<HabitTemplate | undefined>;
 }
 
 export class DbStorage implements IStorage {
@@ -176,6 +188,26 @@ export class DbStorage implements IStorage {
 
   async createReflection(data: InsertReflection): Promise<Reflection> {
     const results = await db.insert(reflections).values(data).returning();
+    return results[0];
+  }
+
+  // Achievements
+  async getAchievements(): Promise<Achievement[]> {
+    return await db.select().from(achievements).orderBy(desc(achievements.unlockedAt));
+  }
+
+  async createAchievement(data: InsertAchievement): Promise<Achievement> {
+    const results = await db.insert(achievements).values(data).returning();
+    return results[0];
+  }
+
+  // Habit Templates
+  async getHabitTemplates(): Promise<HabitTemplate[]> {
+    return await db.select().from(habitTemplates);
+  }
+
+  async getHabitTemplate(id: string): Promise<HabitTemplate | undefined> {
+    const results = await db.select().from(habitTemplates).where(eq(habitTemplates.id, id)).limit(1);
     return results[0];
   }
 }

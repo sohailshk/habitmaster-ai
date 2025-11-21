@@ -6,9 +6,10 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ReflectionPrompt } from "@/components/reflection-prompt";
+import { NavigationMenu } from "@/components/navigation-menu";
 import { 
   Plus, Flame, Target, TrendingUp, Brain, 
-  Calendar, CheckCircle2, Circle, Award, Zap 
+  Calendar, CheckCircle2, Circle, Award, Zap, Trophy
 } from "lucide-react";
 import type { Habit, HabitCompletion, IdentityAnchor } from "@shared/schema";
 
@@ -90,6 +91,8 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-7xl mx-auto p-6 space-y-8">
+        <NavigationMenu />
+        
         {/* Identity Banner */}
         {identityLoading ? (
           <Skeleton className="h-32 w-full" />

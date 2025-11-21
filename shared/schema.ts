@@ -45,6 +45,9 @@ export const habits = pgTable("habits", {
   makeEasier: text("make_easier"), // How to reduce friction
   makeHarder: text("make_harder"), // How to add friction to bad habits
   
+  // Weekly Goal
+  weeklyGoal: integer("weekly_goal"), // Target completions per week
+  
   // Metadata
   createdAt: timestamp("created_at").defaultNow().notNull(),
   isActive: boolean("is_active").default(true).notNull(),
@@ -103,6 +106,31 @@ export const reflections = pgTable("reflections", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Achievements/Badges
+export const achievements = pgTable("achievements", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  icon: text("icon").notNull(), // emoji or icon name
+  requirement: text("requirement").notNull(), // JSON description of requirement
+  unlockedAt: timestamp("unlocked_at").defaultNow().notNull(),
+});
+
+// Habit Templates for easy creation
+export const habitTemplates = pgTable("habit_templates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  category: text("category").notNull(),
+  tinyVersion: text("tiny_version").notNull(),
+  fullVersion: text("full_version").notNull(),
+  cueType: text("cue_type").notNull(),
+  cueDetails: jsonb("cue_details").notNull(),
+  routine: text("routine").notNull(),
+  reward: text("reward").notNull(),
+  difficulty: integer("difficulty").notNull(),
+});
+
 // Insert Schemas
 export const insertIdentityAnchorSchema = createInsertSchema(identityAnchors).omit({
   id: true,
@@ -142,6 +170,15 @@ export const insertReflectionSchema = createInsertSchema(reflections).omit({
   createdAt: true,
 });
 
+export const insertAchievementSchema = createInsertSchema(achievements).omit({
+  id: true,
+  unlockedAt: true,
+});
+
+export const insertHabitTemplateSchema = createInsertSchema(habitTemplates).omit({
+  id: true,
+});
+
 // Types
 export type InsertIdentityAnchor = z.infer<typeof insertIdentityAnchorSchema>;
 export type IdentityAnchor = typeof identityAnchors.$inferSelect;
@@ -166,3 +203,9 @@ export type SharedProgress = typeof sharedProgress.$inferSelect;
 
 export type InsertReflection = z.infer<typeof insertReflectionSchema>;
 export type Reflection = typeof reflections.$inferSelect;
+
+export type InsertAchievement = z.infer<typeof insertAchievementSchema>;
+export type Achievement = typeof achievements.$inferSelect;
+
+export type InsertHabitTemplate = z.infer<typeof insertHabitTemplateSchema>;
+export type HabitTemplate = typeof habitTemplates.$inferSelect;
