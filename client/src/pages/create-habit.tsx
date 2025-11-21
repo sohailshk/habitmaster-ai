@@ -40,7 +40,7 @@ export default function CreateHabit() {
   const [routine, setRoutine] = useState("");
   const [reward, setReward] = useState("");
   const [ifThenPlan, setIfThenPlan] = useState("");
-  const [stackAfter, setStackAfter] = useState<string>("");
+  const [stackAfter, setStackAfter] = useState<string>("none");
   const [isFinancial, setIsFinancial] = useState(false);
   const [financialAmount, setFinancialAmount] = useState("");
   const [financialFrequency, setFinancialFrequency] = useState("daily");
@@ -82,7 +82,7 @@ export default function CreateHabit() {
         routine,
         reward,
         ifThenPlan,
-        stackedAfterHabitId: stackAfter || null,
+        stackedAfterHabitId: stackAfter && stackAfter !== "none" ? stackAfter : null,
         category,
         difficulty: difficulty[0],
         isFinancial,
@@ -405,7 +405,7 @@ export default function CreateHabit() {
                     <SelectValue placeholder="Choose an existing habit..." />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">None</SelectItem>
+                    <SelectItem value="none">None - Don't stack</SelectItem>
                     {existingHabits?.map((habit) => (
                       <SelectItem key={habit.id} value={habit.id}>
                         After: {habit.name}
