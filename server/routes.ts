@@ -1,13 +1,345 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { getAICoaching } from "./openai";
+import { 
+  insertIdentityAnchorSchema,
+  insertHabitSchema,
+  insertHabitCompletionSchema,
+  insertReminderSchema,
+  insertAiCoachingSessionSchema,
+  insertSharedProgressSchema,
+  insertReflectionSchema,
+  insertRelapseRecoverySchema,
+} from "@shared/schema";
+import { randomBytes } from "crypto";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  // Identity Routes
+  app.get("/api/identity", async (req, res) => {
+    try {
+      const identity = await storage.getIdentity();
+      res.json(identity || null);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch identity" });
+    }
+  });
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.post("/api/identity", async (req, res) => {
+    try {
+      const data = insertIdentityAnchorSchema.parse(req.body);
+      const identity = await storage.createIdentity(data);
+      res.json(identity);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid identity data" });
+    }
+  });
+
+  // Habit Routes
+  app.get("/api/habits", async (req, res) => {
+    try {
+      const habits = await storage.getHabits();
+      res.json(habits);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch habits" });
+    }
+  });
+
+  app.get("/api/habits/:id", async (req, res) => {
+    try {
+      const habit = await storage.getHabit(req.params.id);
+      if (!habit) {
+        return res.status(404).json({ error: "Habit not found" });
+      }
+      res.json(habit);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch habit" });
+    }
+  });
+
+  app.post("/api/habits", async (req, res) => {
+    try {
+      const data = insertHabitSchema.parse(req.body);
+      const habit = await storage.createHabit(data);
+      res.json(habit);
+    } catch (error) {
+      console.error("Create habit error:", error);
+      res.status(400).json({ error: "Invalid habit data" });
+    }
+  });
+
+  app.patch("/api/habits/:id", async (req, res) => {
+    try {
+      const updated = await storage.updateHabit(req.params.id, req.body);
+      if (!updated) {
+        return res.status(404).json({ error: "Habit not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      res.status(400).json({ error: "Failed to update habit" });
+    }
+  });
+
+  app.patch("/api/habits/:id/level-up", async (req, res) => {
+    try {
+      const habit = await storage.getHabit(req.params.id);
+      if (!habit) {
+        return res.status(404).json({ error: "Habit not found" });
+      }
+      
+      const newLevel = Math.min(habit.currentLevel + 1, 3);
+      const updated = await storage.updateHabit(req.params.id, { currentLevel: newLevel });
+      res.json(updated);
+    } catch (error) {
+      res.status(400).json({ error: "Failed to level up habit" });
+    }
+  });
+
+  app.delete("/api/habits/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteHabit(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "Habit not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete habit" });
+    }
+  });
+
+  // Completion Routes
+  app.get("/api/completions", async (req, res) => {
+    try {
+      const { habitId } = req.query;
+      if (habitId && typeof habitId === 'string') {
+        const completions = await storage.getCompletionsByHabit(habitId);
+        return res.json(completions);
+      }
+      const completions = await storage.getCompletions();
+      res.json(completions);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch completions" });
+    }
+  });
+
+  app.post("/api/completions", async (req, res) => {
+    try {
+      const data = insertHabitCompletionSchema.parse(req.body);
+      const completion = await storage.createCompletion(data);
+      res.json(completion);
+    } catch (error) {
+      console.error("Create completion error:", error);
+      res.status(400).json({ error: "Invalid completion data" });
+    }
+  });
+
+  // Stats Route
+  app.get("/api/stats", async (req, res) => {
+    try {
+      const habits = await storage.getHabits();
+      const completions = await storage.getCompletions();
+      
+      const today = new Date().toDateString();
+      const completedToday = new Set(
+        completions.filter(c => new Date(c.completedAt).toDateString() === today)
+          .map(c => c.habitId)
+      ).size;
+
+      // Calculate longest streak across all habits
+      let longestStreak = 0;
+      habits.forEach(habit => {
+        const habitCompletions = completions
+          .filter(c => c.habitId === habit.id)
+          .sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime());
+        
+        let streak = 0;
+        let currentDate = new Date();
+        currentDate.setHours(0, 0, 0, 0);
+
+        for (const completion of habitCompletions) {
+          const completionDate = new Date(completion.completedAt);
+          completionDate.setHours(0, 0, 0, 0);
+          
+          const daysDiff = Math.floor((currentDate.getTime() - completionDate.getTime()) / (1000 * 60 * 60 * 24));
+          
+          if (daysDiff === streak) {
+            streak++;
+          } else {
+            break;
+          }
+        }
+        
+        longestStreak = Math.max(longestStreak, streak);
+      });
+
+      res.json({
+        totalHabits: habits.length,
+        completedToday,
+        longestStreak,
+        totalCompletions: completions.length,
+      });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch stats" });
+    }
+  });
+
+  // AI Coaching Routes
+  app.post("/api/ai/coach", async (req, res) => {
+    try {
+      const { prompt, habitIds } = req.body;
+      
+      if (!prompt || typeof prompt !== 'string') {
+        return res.status(400).json({ error: "Prompt is required" });
+      }
+
+      const habits = await storage.getHabits();
+      const completions = await storage.getCompletions();
+
+      const response = await getAICoaching(prompt, habits, completions);
+
+      const session = await storage.createAiSession({
+        prompt,
+        response,
+        habitIds: habitIds || null,
+      });
+
+      res.json(session);
+    } catch (error) {
+      console.error("AI coaching error:", error);
+      res.status(500).json({ error: "Failed to get AI coaching" });
+    }
+  });
+
+  app.get("/api/ai/sessions", async (req, res) => {
+    try {
+      const sessions = await storage.getAiSessions();
+      res.json(sessions);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch AI sessions" });
+    }
+  });
+
+  // Sharing Routes
+  app.post("/api/share", async (req, res) => {
+    try {
+      const { habitId, streak } = req.body;
+      const shareCode = randomBytes(8).toString('hex');
+      
+      const shared = await storage.createSharedProgress({
+        habitId,
+        shareCode,
+        streak,
+      });
+
+      res.json(shared);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to create share link" });
+    }
+  });
+
+  app.get("/api/shared/:code", async (req, res) => {
+    try {
+      const shared = await storage.getSharedProgress(req.params.code);
+      if (!shared) {
+        return res.status(404).json({ error: "Shared progress not found" });
+      }
+      
+      const habit = await storage.getHabit(shared.habitId);
+      res.json({ shared, habit });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch shared progress" });
+    }
+  });
+
+  // Reminder Routes
+  app.get("/api/reminders", async (req, res) => {
+    try {
+      const { habitId } = req.query;
+      if (habitId && typeof habitId === 'string') {
+        const reminders = await storage.getRemindersByHabit(habitId);
+        return res.json(reminders);
+      }
+      const reminders = await storage.getReminders();
+      res.json(reminders);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch reminders" });
+    }
+  });
+
+  app.post("/api/reminders", async (req, res) => {
+    try {
+      const data = insertReminderSchema.parse(req.body);
+      const reminder = await storage.createReminder(data);
+      res.json(reminder);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid reminder data" });
+    }
+  });
+
+  app.patch("/api/reminders/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const reminder = await storage.updateReminder(id, req.body);
+      if (!reminder) {
+        return res.status(404).json({ error: "Reminder not found" });
+      }
+      res.json(reminder);
+    } catch (error) {
+      res.status(400).json({ error: "Failed to update reminder" });
+    }
+  });
+
+  app.delete("/api/reminders/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteReminder(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Reminder not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: "Failed to delete reminder" });
+    }
+  });
+
+  // Reflection Routes
+  app.get("/api/reflections", async (req, res) => {
+    try {
+      const reflections = await storage.getReflections();
+      res.json(reflections);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch reflections" });
+    }
+  });
+
+  app.post("/api/reflections", async (req, res) => {
+    try {
+      const data = insertReflectionSchema.parse(req.body);
+      const reflection = await storage.createReflection(data);
+      res.json(reflection);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid reflection data" });
+    }
+  });
+
+  // Relapse Recovery Routes
+  app.get("/api/relapse", async (req, res) => {
+    try {
+      const recoveries = await storage.getRelapseRecoveries();
+      res.json(recoveries);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch relapse recoveries" });
+    }
+  });
+
+  app.post("/api/relapse", async (req, res) => {
+    try {
+      const data = insertRelapseRecoverySchema.parse(req.body);
+      const recovery = await storage.createRelapseRecovery(data);
+      res.json(recovery);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid relapse recovery data" });
+    }
+  });
 
   const httpServer = createServer(app);
 

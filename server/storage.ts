@@ -1,38 +1,183 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { 
+  type IdentityAnchor, type InsertIdentityAnchor,
+  type Habit, type InsertHabit,
+  type HabitCompletion, type InsertHabitCompletion,
+  type Reminder, type InsertReminder,
+  type RelapseRecovery, type InsertRelapseRecovery,
+  type AiCoachingSession, type InsertAiCoachingSession,
+  type SharedProgress, type InsertSharedProgress,
+  type Reflection, type InsertReflection,
+  identityAnchors,
+  habits,
+  habitCompletions,
+  reminders,
+  relapseRecoveries,
+  aiCoachingSessions,
+  sharedProgress,
+  reflections,
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  // Identity
+  getIdentity(): Promise<IdentityAnchor | undefined>;
+  createIdentity(data: InsertIdentityAnchor): Promise<IdentityAnchor>;
+  
+  // Habits
+  getHabits(): Promise<Habit[]>;
+  getHabit(id: string): Promise<Habit | undefined>;
+  createHabit(data: InsertHabit): Promise<Habit>;
+  updateHabit(id: string, data: Partial<Habit>): Promise<Habit | undefined>;
+  deleteHabit(id: string): Promise<boolean>;
+  
+  // Completions
+  getCompletions(): Promise<HabitCompletion[]>;
+  getCompletionsByHabit(habitId: string): Promise<HabitCompletion[]>;
+  createCompletion(data: InsertHabitCompletion): Promise<HabitCompletion>;
+  
+  // Reminders
+  getReminders(): Promise<Reminder[]>;
+  getRemindersByHabit(habitId: string): Promise<Reminder[]>;
+  createReminder(data: InsertReminder): Promise<Reminder>;
+  updateReminder(id: string, data: Partial<Reminder>): Promise<Reminder | undefined>;
+  deleteReminder(id: string): Promise<boolean>;
+  
+  // Relapse Recovery
+  getRelapseRecoveries(): Promise<RelapseRecovery[]>;
+  createRelapseRecovery(data: InsertRelapseRecovery): Promise<RelapseRecovery>;
+  
+  // AI Coaching
+  getAiSessions(): Promise<AiCoachingSession[]>;
+  createAiSession(data: InsertAiCoachingSession): Promise<AiCoachingSession>;
+  
+  // Shared Progress
+  getSharedProgress(shareCode: string): Promise<SharedProgress | undefined>;
+  createSharedProgress(data: InsertSharedProgress): Promise<SharedProgress>;
+
+  // Reflections
+  getReflections(): Promise<Reflection[]>;
+  createReflection(data: InsertReflection): Promise<Reflection>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DbStorage implements IStorage {
+  // Identity
+  async getIdentity(): Promise<IdentityAnchor | undefined> {
+    const results = await db.select().from(identityAnchors).limit(1);
+    return results[0];
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async createIdentity(data: InsertIdentityAnchor): Promise<IdentityAnchor> {
+    const results = await db.insert(identityAnchors).values(data).returning();
+    return results[0];
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  // Habits
+  async getHabits(): Promise<Habit[]> {
+    return await db.select().from(habits).where(eq(habits.isActive, true));
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async getHabit(id: string): Promise<Habit | undefined> {
+    const results = await db.select().from(habits).where(eq(habits.id, id)).limit(1);
+    return results[0];
+  }
+
+  async createHabit(data: InsertHabit): Promise<Habit> {
+    const results = await db.insert(habits).values(data).returning();
+    return results[0];
+  }
+
+  async updateHabit(id: string, data: Partial<Habit>): Promise<Habit | undefined> {
+    const results = await db.update(habits).set(data).where(eq(habits.id, id)).returning();
+    return results[0];
+  }
+
+  async deleteHabit(id: string): Promise<boolean> {
+    const results = await db.delete(habits).where(eq(habits.id, id)).returning();
+    return results.length > 0;
+  }
+
+  // Completions
+  async getCompletions(): Promise<HabitCompletion[]> {
+    return await db.select().from(habitCompletions).orderBy(desc(habitCompletions.completedAt));
+  }
+
+  async getCompletionsByHabit(habitId: string): Promise<HabitCompletion[]> {
+    return await db.select().from(habitCompletions)
+      .where(eq(habitCompletions.habitId, habitId))
+      .orderBy(desc(habitCompletions.completedAt));
+  }
+
+  async createCompletion(data: InsertHabitCompletion): Promise<HabitCompletion> {
+    const results = await db.insert(habitCompletions).values(data).returning();
+    return results[0];
+  }
+
+  // Reminders
+  async getReminders(): Promise<Reminder[]> {
+    return await db.select().from(reminders);
+  }
+
+  async getRemindersByHabit(habitId: string): Promise<Reminder[]> {
+    return await db.select().from(reminders).where(eq(reminders.habitId, habitId));
+  }
+
+  async createReminder(data: InsertReminder): Promise<Reminder> {
+    const results = await db.insert(reminders).values(data).returning();
+    return results[0];
+  }
+
+  async updateReminder(id: string, data: Partial<Reminder>): Promise<Reminder | undefined> {
+    const results = await db.update(reminders).set(data).where(eq(reminders.id, id)).returning();
+    return results[0];
+  }
+
+  async deleteReminder(id: string): Promise<boolean> {
+    const results = await db.delete(reminders).where(eq(reminders.id, id)).returning();
+    return results.length > 0;
+  }
+
+  // Relapse Recovery
+  async getRelapseRecoveries(): Promise<RelapseRecovery[]> {
+    return await db.select().from(relapseRecoveries);
+  }
+
+  async createRelapseRecovery(data: InsertRelapseRecovery): Promise<RelapseRecovery> {
+    const results = await db.insert(relapseRecoveries).values(data).returning();
+    return results[0];
+  }
+
+  // AI Coaching
+  async getAiSessions(): Promise<AiCoachingSession[]> {
+    return await db.select().from(aiCoachingSessions).orderBy(desc(aiCoachingSessions.createdAt));
+  }
+
+  async createAiSession(data: InsertAiCoachingSession): Promise<AiCoachingSession> {
+    const results = await db.insert(aiCoachingSessions).values(data).returning();
+    return results[0];
+  }
+
+  // Shared Progress
+  async getSharedProgress(shareCode: string): Promise<SharedProgress | undefined> {
+    const results = await db.select().from(sharedProgress)
+      .where(eq(sharedProgress.shareCode, shareCode)).limit(1);
+    return results[0];
+  }
+
+  async createSharedProgress(data: InsertSharedProgress): Promise<SharedProgress> {
+    const results = await db.insert(sharedProgress).values(data).returning();
+    return results[0];
+  }
+
+  // Reflections
+  async getReflections(): Promise<Reflection[]> {
+    return await db.select().from(reflections).orderBy(desc(reflections.createdAt));
+  }
+
+  async createReflection(data: InsertReflection): Promise<Reflection> {
+    const results = await db.insert(reflections).values(data).returning();
+    return results[0];
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DbStorage();
