@@ -7,6 +7,7 @@ import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ReflectionPrompt } from "@/components/reflection-prompt";
 import { NavigationMenu } from "@/components/navigation-menu";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { 
   Plus, Flame, Target, TrendingUp, Brain, 
   Calendar, CheckCircle2, Circle, Award, Zap, Trophy
@@ -91,7 +92,10 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-7xl mx-auto p-6 space-y-8">
-        <NavigationMenu />
+        <div className="flex items-center justify-between">
+          <NavigationMenu />
+          <ThemeToggle />
+        </div>
         
         {/* Identity Banner */}
         {identityLoading ? (
