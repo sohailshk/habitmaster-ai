@@ -63,6 +63,20 @@ export default function HabitDetail() {
     },
   });
 
+  const undoMutation = useMutation({
+    mutationFn: async (completionId: string) => {
+      return apiRequest("DELETE", `/api/completions/${completionId}`, {});
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/completions"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/stats"] });
+      toast({
+        title: "Completion removed",
+        description: "No problem! You can try again anytime.",
+      });
+    },
+  });
+
   const shareMutation = useMutation({
     mutationFn: async () => {
       return apiRequest("POST", "/api/share", {

@@ -389,7 +389,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/completions/:id", async (req, res) => {
     try {
       const { id } = req.params;
-      // In a real app, we'd have a delete method in storage
+      await storage.deleteCompletion(id);
       res.json({ success: true });
     } catch (error) {
       res.status(500).json({ error: "Failed to delete completion" });

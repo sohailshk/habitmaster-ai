@@ -39,6 +39,7 @@ export interface IStorage {
   getCompletions(): Promise<HabitCompletion[]>;
   getCompletionsByHabit(habitId: string): Promise<HabitCompletion[]>;
   createCompletion(data: InsertHabitCompletion): Promise<HabitCompletion>;
+  deleteCompletion(id: string): Promise<boolean>;
   
   // Reminders
   getReminders(): Promise<Reminder[]>;
@@ -123,6 +124,11 @@ export class DbStorage implements IStorage {
   async createCompletion(data: InsertHabitCompletion): Promise<HabitCompletion> {
     const results = await db.insert(habitCompletions).values(data).returning();
     return results[0];
+  }
+
+  async deleteCompletion(id: string): Promise<boolean> {
+    await db.delete(habitCompletions).where(eq(habitCompletions.id, id));
+    return true;
   }
 
   // Reminders
