@@ -32,13 +32,15 @@ export default function Onboarding() {
 
     setIsSubmitting(true);
     try {
-      await apiRequest("POST", "/api/identity", { statement: identityStatement });
+      const res = await apiRequest("POST", "/api/identity", { statement: identityStatement });
+      await res.json();
       toast({
         title: "Welcome to HabitX-Prime!",
         description: "Your identity anchor has been set. Let's build some tiny habits!",
       });
       setLocation("/dashboard");
     } catch (error) {
+      console.error("Onboarding error:", error);
       toast({
         title: "Error",
         description: "Failed to save identity. Please try again.",

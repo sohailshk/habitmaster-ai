@@ -23,10 +23,8 @@ export default function Identities() {
 
   const createMutation = useMutation({
     mutationFn: async (statement: string) => {
-      return await apiRequest("/api/identity", {
-        method: "POST",
-        body: JSON.stringify({ statement }),
-      });
+      const res = await apiRequest("POST", "/api/identity", { statement });
+      return await res.json();
     },
     onSuccess: () => {
       setNewStatement("");
@@ -38,10 +36,8 @@ export default function Identities() {
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, statement }: { id: string; statement: string }) => {
-      return await apiRequest(`/api/identity/${id}`, {
-        method: "PATCH",
-        body: JSON.stringify({ statement }),
-      });
+      const res = await apiRequest("PATCH", `/api/identity/${id}`, { statement });
+      return await res.json();
     },
     onSuccess: () => {
       setEditingId(null);
@@ -54,7 +50,8 @@ export default function Identities() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      return await apiRequest(`/api/identity/${id}`, { method: "DELETE" });
+      const res = await apiRequest("DELETE", `/api/identity/${id}`);
+      return await res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/identities"] });
@@ -65,7 +62,8 @@ export default function Identities() {
 
   const activateMutation = useMutation({
     mutationFn: async (id: string) => {
-      return await apiRequest(`/api/identity/${id}/activate`, { method: "PATCH" });
+      const res = await apiRequest("PATCH", `/api/identity/${id}/activate`);
+      return await res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/identities"] });
