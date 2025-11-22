@@ -1,3 +1,4 @@
+import { AppHeader } from "@/components/app-header";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
