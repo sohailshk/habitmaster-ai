@@ -364,9 +364,93 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Habit Templates Routes
+  const DEFAULT_TEMPLATES = [
+    {
+      id: "template-1",
+      name: "Morning Meditation",
+      description: "Start your day with mindfulness",
+      category: "mindfulness",
+      tinyVersion: "Sit quietly for 1 minute",
+      fullVersion: "20-minute meditation session",
+      cueType: "time",
+      cueDetails: { time: "07:00" },
+      routine: "Follow a guided meditation",
+      reward: "Feel calm and centered",
+      difficulty: 1,
+    },
+    {
+      id: "template-2",
+      name: "Morning Exercise",
+      description: "Build fitness consistently",
+      category: "fitness",
+      tinyVersion: "Do 1 pushup",
+      fullVersion: "30-minute workout",
+      cueType: "time",
+      cueDetails: { time: "07:30" },
+      routine: "Complete the workout routine",
+      reward: "Feel energized and strong",
+      difficulty: 2,
+    },
+    {
+      id: "template-3",
+      name: "Read Daily",
+      description: "Expand your knowledge",
+      category: "learning",
+      tinyVersion: "Read 1 page",
+      fullVersion: "Read 30 pages",
+      cueType: "after_action",
+      cueDetails: { action: "after morning coffee" },
+      routine: "Focus on reading without distractions",
+      reward: "Learn something new",
+      difficulty: 1,
+    },
+    {
+      id: "template-4",
+      name: "Journaling",
+      description: "Reflect on your day",
+      category: "mindfulness",
+      tinyVersion: "Write 3 sentences",
+      fullVersion: "Write for 10 minutes",
+      cueType: "time",
+      cueDetails: { time: "21:00" },
+      routine: "Reflect on your day in writing",
+      reward: "Gain clarity and perspective",
+      difficulty: 1,
+    },
+    {
+      id: "template-5",
+      name: "Save Money",
+      description: "Build financial discipline",
+      category: "financial",
+      tinyVersion: "Save $1",
+      fullVersion: "Save $50",
+      cueType: "time",
+      cueDetails: { time: "19:00" },
+      routine: "Transfer money to savings",
+      reward: "See your wealth grow",
+      difficulty: 1,
+    },
+    {
+      id: "template-6",
+      name: "Learn to Code",
+      description: "Master programming skills",
+      category: "learning",
+      tinyVersion: "Complete 1 code challenge",
+      fullVersion: "Build a small project",
+      cueType: "after_action",
+      cueDetails: { action: "after lunch" },
+      routine: "Focus on learning and building",
+      reward: "Feel productive and skilled",
+      difficulty: 3,
+    },
+  ];
+
   app.get("/api/templates", async (req, res) => {
     try {
       const templates = await storage.getHabitTemplates();
+      if (templates.length === 0) {
+        return res.json(DEFAULT_TEMPLATES);
+      }
       res.json(templates);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch templates" });

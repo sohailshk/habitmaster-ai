@@ -134,36 +134,36 @@ export default function Templates() {
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
           {templates.map((template) => {
             const IconComponent = categoryIcons[template.category as keyof typeof categoryIcons] || Zap;
             return (
               <Card
                 key={template.id}
-                className="hover-elevate cursor-pointer transition-all h-full flex flex-col"
+                className="hover-elevate cursor-pointer transition-all h-full flex flex-col border border-border/50 dark:border-border/40"
                 onClick={() => setSelectedTemplate(template)}
                 data-testid={`card-template-${template.id}`}
               >
-                <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1 space-y-1">
-                      <div className="flex items-center gap-2">
-                        <IconComponent className="w-5 h-5 text-primary" />
-                        <CardTitle className="text-lg">{template.name}</CardTitle>
-                      </div>
-                      <CardDescription className="text-sm">{template.description}</CardDescription>
+                <CardHeader className="pb-2 pt-4 px-4">
+                  <div className="flex items-start gap-3 mb-2">
+                    <div className="p-2 rounded-lg bg-primary/10 dark:bg-primary/20 flex-shrink-0">
+                      <IconComponent className="w-4 h-4 text-primary" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <CardTitle className="text-base font-semibold leading-tight">{template.name}</CardTitle>
+                      <CardDescription className="text-xs mt-1 line-clamp-2">{template.description}</CardDescription>
                     </div>
                   </div>
                 </CardHeader>
-                <CardContent className="space-y-4 flex-1 flex flex-col">
-                  <div className="space-y-3 flex-1 text-sm">
-                    <div>
-                      <p className="font-semibold text-muted-foreground text-xs mb-1">Start Tiny:</p>
-                      <p className="text-base">{template.tinyVersion}</p>
+                <CardContent className="space-y-3 flex-1 flex flex-col px-4 py-3">
+                  <div className="space-y-2.5 flex-1">
+                    <div className="bg-muted/30 dark:bg-muted/20 rounded-md p-2.5">
+                      <p className="font-medium text-primary text-xs uppercase tracking-wide mb-1">Start Tiny</p>
+                      <p className="text-sm leading-snug text-foreground">{template.tinyVersion}</p>
                     </div>
-                    <div>
-                      <p className="font-semibold text-muted-foreground text-xs mb-1">Go Full:</p>
-                      <p className="text-base">{template.fullVersion}</p>
+                    <div className="bg-muted/30 dark:bg-muted/20 rounded-md p-2.5">
+                      <p className="font-medium text-primary text-xs uppercase tracking-wide mb-1">Go Full</p>
+                      <p className="text-sm leading-snug text-foreground">{template.fullVersion}</p>
                     </div>
                   </div>
                   <Button
@@ -176,8 +176,8 @@ export default function Templates() {
                     className="w-full mt-auto"
                     data-testid={`button-use-template-${template.id}`}
                   >
-                    <Plus className="w-4 h-4 mr-2" />
-                    Use This Template
+                    <Plus className="w-3 h-3 mr-1.5" />
+                    Use Template
                   </Button>
                 </CardContent>
               </Card>
