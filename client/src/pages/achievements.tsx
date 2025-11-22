@@ -3,7 +3,8 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Lock, Trophy } from "lucide-react";
+import { AppHeader } from "@/components/app-header";
+import { Lock, Trophy, Flame, Star, Link as LinkIcon, ArrowUp, DollarSign, BookOpen } from "lucide-react";
 
 const DEFAULT_ACHIEVEMENTS = [
   {
@@ -65,8 +66,6 @@ const DEFAULT_ACHIEVEMENTS = [
 ];
 
 export default function Achievements() {
-  const [, setLocation] = useLocation();
-
   const { data: achievements = DEFAULT_ACHIEVEMENTS } = useQuery({
     queryKey: ["/api/achievements"],
   });
@@ -76,22 +75,13 @@ export default function Achievements() {
 
   return (
     <div className="min-h-screen bg-background">
+      <AppHeader />
       <div className="max-w-6xl mx-auto p-6 space-y-6">
-        <div className="flex items-center gap-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setLocation("/dashboard")}
-            data-testid="button-back"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-          <div>
-            <h1 className="text-3xl font-bold font-display">Achievements</h1>
-            <p className="text-muted-foreground">
-              Unlock badges by reaching habit milestones
-            </p>
-          </div>
+        <div className="space-y-2">
+          <h1 className="text-4xl md:text-5xl font-bold font-display">Achievements</h1>
+          <p className="text-lg text-muted-foreground">
+            Unlock badges and track your progress toward habit mastery
+          </p>
         </div>
 
         <Card className="bg-gradient-to-r from-primary/10 to-chart-1/10">

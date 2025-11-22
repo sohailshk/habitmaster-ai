@@ -1,13 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "wouter";
-import { Button } from "@/components/ui/button";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, TrendingUp, Calendar, Target, Award } from "lucide-react";
+import { AppHeader } from "@/components/app-header";
+import { TrendingUp, Calendar, Target, Award } from "lucide-react";
 import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import type { Habit, HabitCompletion } from "@shared/schema";
 
 export default function Analytics() {
+  const [location] = useLocation();
   const { data: habits } = useQuery<Habit[]>({
     queryKey: ["/api/habits"],
   });

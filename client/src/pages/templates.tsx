@@ -4,7 +4,8 @@ import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Plus, Zap } from "lucide-react";
+import { AppHeader } from "@/components/app-header";
+import { Plus, Zap, Flame, Dumbbell, BookOpen, PenTool, DollarSign } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { HabitTemplate } from "@shared/schema";
@@ -113,70 +114,75 @@ export default function Templates() {
     },
   });
 
+  const categoryIcons = {
+    mindfulness: Flame,
+    fitness: Dumbbell,
+    learning: BookOpen,
+    health: Zap,
+    productivity: PenTool,
+    financial: DollarSign,
+  };
+
   return (
     <div className="min-h-screen bg-background">
+      <AppHeader />
       <div className="max-w-6xl mx-auto p-6 space-y-6">
-        <div className="flex items-center gap-4">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setLocation("/dashboard")}
-            data-testid="button-back"
-          >
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-          <div>
-            <h1 className="text-3xl font-bold font-display">Habit Templates</h1>
-            <p className="text-muted-foreground">
-              Start with proven habit patterns designed by habit experts
-            </p>
-          </div>
+        <div className="space-y-2">
+          <h1 className="text-4xl md:text-5xl font-bold font-display">Habit Templates</h1>
+          <p className="text-lg text-muted-foreground">
+            Start with proven habits designed by experts. Pick one and customize it for your goals.
+          </p>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {templates.map((template) => (
-            <Card
-              key={template.id}
-              className="hover-elevate cursor-pointer transition-all"
-              onClick={() => setSelectedTemplate(template)}
-              data-testid={`card-template-${template.id}`}
-            >
-              <CardHeader className="pb-3">
-                <div className="flex items-start justify-between">
-                  <div className="space-y-1">
-                    <CardTitle className="text-lg">{template.name}</CardTitle>
-                    <CardDescription>{template.description}</CardDescription>
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {templates.map((template) => {
+            const IconComponent = categoryIcons[template.category as keyof typeof categoryIcons] || Zap;
+            return (
+              <Card
+                key={template.id}
+                className="hover-elevate cursor-pointer transition-all h-full flex flex-col"
+                onClick={() => setSelectedTemplate(template)}
+                data-testid={`card-template-${template.id}`}
+              >
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1 space-y-1">
+                      <div className="flex items-center gap-2">
+                        <IconComponent className="w-5 h-5 text-primary" />
+                        <CardTitle className="text-lg">{template.name}</CardTitle>
+                      </div>
+                      <CardDescription className="text-sm">{template.description}</CardDescription>
+                    </div>
                   </div>
-                  <Badge variant="outline">{template.category}</Badge>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="space-y-2 text-sm">
-                  <div className="flex gap-2">
-                    <span className="font-semibold text-muted-foreground">Tiny:</span>
-                    <span>{template.tinyVersion}</span>
+                </CardHeader>
+                <CardContent className="space-y-4 flex-1 flex flex-col">
+                  <div className="space-y-3 flex-1 text-sm">
+                    <div>
+                      <p className="font-semibold text-muted-foreground text-xs mb-1">Start Tiny:</p>
+                      <p className="text-base">{template.tinyVersion}</p>
+                    </div>
+                    <div>
+                      <p className="font-semibold text-muted-foreground text-xs mb-1">Go Full:</p>
+                      <p className="text-base">{template.fullVersion}</p>
+                    </div>
                   </div>
-                  <div className="flex gap-2">
-                    <span className="font-semibold text-muted-foreground">Full:</span>
-                    <span>{template.fullVersion}</span>
-                  </div>
-                </div>
-                <Button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    createFromTemplateMutation.mutate(template);
-                  }}
-                  disabled={createFromTemplateMutation.isPending}
-                  size="sm"
-                  className="w-full"
-                  data-testid={`button-use-template-${template.id}`}
-                >
-                  <Plus className="w-4 h-4 mr-2" />
-                  Use Template
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
+                  <Button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      createFromTemplateMutation.mutate(template);
+                    }}
+                    disabled={createFromTemplateMutation.isPending}
+                    size="sm"
+                    className="w-full mt-auto"
+                    data-testid={`button-use-template-${template.id}`}
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Use This Template
+                  </Button>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
 
         {selectedTemplate && (
