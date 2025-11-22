@@ -7,6 +7,7 @@ import { z } from "zod";
 export const identityAnchors = pgTable("identity_anchors", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   statement: text("statement").notNull(), // "I am someone who..."
+  isActive: boolean("is_active").default(false).notNull(), // Track current identity
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

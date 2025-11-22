@@ -17,6 +17,7 @@ import SmartReminders from "@/pages/smart-reminders";
 import DifficultyProgression from "@/pages/difficulty-progression";
 import WeeklyReview from "@/pages/weekly-review";
 import HabitSynergy from "@/pages/habit-synergy";
+import Identities from "@/pages/identities";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -25,6 +26,7 @@ function Router() {
       <Route path="/" component={Dashboard} />
       <Route path="/onboarding" component={Onboarding} />
       <Route path="/dashboard" component={Dashboard} />
+      <Route path="/identities" component={Identities} />
       <Route path="/create-habit" component={CreateHabit} />
       <Route path="/habit/:id" component={HabitDetail} />
       <Route path="/analytics" component={Analytics} />

@@ -27,6 +27,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/identities", async (req, res) => {
+    try {
+      const identities = await storage.getIdentities();
+      res.json(identities);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch identities" });
+    }
+  });
+
   app.post("/api/identity", async (req, res) => {
     try {
       const data = insertIdentityAnchorSchema.parse(req.body);
@@ -37,13 +46,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/identity", async (req, res) => {
+  app.patch("/api/identity/:id", async (req, res) => {
     try {
       const data = insertIdentityAnchorSchema.parse(req.body);
-      const identity = await storage.updateIdentity(data);
+      const identity = await storage.updateIdentity(req.params.id, data);
       res.json(identity);
     } catch (error) {
       res.status(400).json({ error: "Invalid identity data" });
+    }
+  });
+
+  app.delete("/api/identity/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteIdentity(req.params.id);
+      res.json({ success });
+    } catch (error) {
+      res.status(400).json({ error: "Failed to delete identity" });
+    }
+  });
+
+  app.patch("/api/identity/:id/activate", async (req, res) => {
+    try {
+      const identity = await storage.setActiveIdentity(req.params.id);
+      res.json(identity);
+    } catch (error) {
+      res.status(400).json({ error: "Failed to activate identity" });
     }
   });
 

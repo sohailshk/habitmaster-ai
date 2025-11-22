@@ -9,7 +9,7 @@ import { ReflectionPrompt } from "@/components/reflection-prompt";
 import { AppHeader } from "@/components/app-header";
 import { 
   Plus, Flame, Target, TrendingUp, Brain, 
-  Calendar, CheckCircle2, Circle, Award, Zap, Trophy
+  Calendar, CheckCircle2, Circle, Award, Zap, Trophy, Settings
 } from "lucide-react";
 import type { Habit, HabitCompletion, IdentityAnchor } from "@shared/schema";
 
@@ -110,9 +110,11 @@ export default function Dashboard() {
                     </p>
                   </div>
                 </div>
-                <Button variant="outline" size="sm" onClick={() => setEditingIdentity(true)} data-testid="button-edit-identity">
-                  Edit
-                </Button>
+                <Link href="/identities">
+                  <Button variant="outline" size="sm" data-testid="button-manage-identities">
+                    <Settings className="w-4 h-4" />
+                  </Button>
+                </Link>
               </div>
             </CardContent>
           </Card>

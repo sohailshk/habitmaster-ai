@@ -26,8 +26,11 @@ import { eq, desc } from "drizzle-orm";
 export interface IStorage {
   // Identity
   getIdentity(): Promise<IdentityAnchor | undefined>;
+  getIdentities(): Promise<IdentityAnchor[]>;
   createIdentity(data: InsertIdentityAnchor): Promise<IdentityAnchor>;
-  updateIdentity(data: InsertIdentityAnchor): Promise<IdentityAnchor>;
+  updateIdentity(id: string, data: InsertIdentityAnchor): Promise<IdentityAnchor | undefined>;
+  deleteIdentity(id: string): Promise<boolean>;
+  setActiveIdentity(id: string): Promise<IdentityAnchor | undefined>;
   
   // Habits
   getHabits(): Promise<Habit[]>;
@@ -77,22 +80,34 @@ export interface IStorage {
 export class DbStorage implements IStorage {
   // Identity
   async getIdentity(): Promise<IdentityAnchor | undefined> {
-    const results = await db.select().from(identityAnchors).limit(1);
+    const results = await db.select().from(identityAnchors).where(eq(identityAnchors.isActive, true)).limit(1);
     return results[0];
+  }
+
+  async getIdentities(): Promise<IdentityAnchor[]> {
+    return await db.select().from(identityAnchors).orderBy(desc(identityAnchors.createdAt));
   }
 
   async createIdentity(data: InsertIdentityAnchor): Promise<IdentityAnchor> {
-    const results = await db.insert(identityAnchors).values(data).returning();
+    const isFirst = (await db.select().from(identityAnchors)).length === 0;
+    const results = await db.insert(identityAnchors).values({ ...data, isActive: isFirst }).returning();
     return results[0];
   }
 
-  async updateIdentity(data: InsertIdentityAnchor): Promise<IdentityAnchor> {
-    const current = await this.getIdentity();
-    if (current) {
-      const results = await db.update(identityAnchors).set(data).where(eq(identityAnchors.id, current.id)).returning();
-      return results[0];
-    }
-    return await this.createIdentity(data);
+  async updateIdentity(id: string, data: InsertIdentityAnchor): Promise<IdentityAnchor | undefined> {
+    const results = await db.update(identityAnchors).set(data).where(eq(identityAnchors.id, id)).returning();
+    return results[0];
+  }
+
+  async deleteIdentity(id: string): Promise<boolean> {
+    const results = await db.delete(identityAnchors).where(eq(identityAnchors.id, id)).returning();
+    return results.length > 0;
+  }
+
+  async setActiveIdentity(id: string): Promise<IdentityAnchor | undefined> {
+    await db.update(identityAnchors).set({ isActive: false }).where(eq(identityAnchors.isActive, true));
+    const results = await db.update(identityAnchors).set({ isActive: true }).where(eq(identityAnchors.id, id)).returning();
+    return results[0];
   }
 
   // Habits
