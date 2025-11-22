@@ -13,6 +13,10 @@ import AICoach from "@/pages/ai-coach";
 import Financial from "@/pages/financial";
 import Templates from "@/pages/templates";
 import Achievements from "@/pages/achievements";
+import SmartReminders from "@/pages/smart-reminders";
+import DifficultyProgression from "@/pages/difficulty-progression";
+import WeeklyReview from "@/pages/weekly-review";
+import HabitSynergy from "@/pages/habit-synergy";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -28,6 +32,10 @@ function Router() {
       <Route path="/financial" component={Financial} />
       <Route path="/templates" component={Templates} />
       <Route path="/achievements" component={Achievements} />
+      <Route path="/smart-reminders" component={SmartReminders} />
+      <Route path="/difficulty-progression" component={DifficultyProgression} />
+      <Route path="/weekly-review" component={WeeklyReview} />
+      <Route path="/habit-synergy" component={HabitSynergy} />
       <Route component={NotFound} />
     </Switch>
   );

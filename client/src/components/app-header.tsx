@@ -7,6 +7,10 @@ import {
   Zap,
   TrendingUp,
   Trophy,
+  Bell,
+  ArrowUp,
+  Calendar,
+  GitBranch,
 } from "lucide-react";
 
 const navItems = [
@@ -15,6 +19,13 @@ const navItems = [
   { icon: Zap, label: "Templates", href: "/templates" },
   { icon: TrendingUp, label: "Analytics", href: "/analytics" },
   { icon: Trophy, label: "Achievements", href: "/achievements" },
+];
+
+const advancedItems = [
+  { icon: Bell, label: "Reminders", href: "/smart-reminders" },
+  { icon: ArrowUp, label: "Progression", href: "/difficulty-progression" },
+  { icon: Calendar, label: "Weekly", href: "/weekly-review" },
+  { icon: GitBranch, label: "Synergy", href: "/habit-synergy" },
 ];
 
 export function AppHeader() {
@@ -32,7 +43,7 @@ export function AppHeader() {
         </Link>
 
         {/* Navigation - Hidden on mobile, visible on tablet+ */}
-        <nav className="hidden md:flex items-center gap-1">
+        <nav className="hidden lg:flex items-center gap-1">
           {navItems.map(({ icon: Icon, label, href }) => {
             const isActive = location === href;
             return (
@@ -44,16 +55,32 @@ export function AppHeader() {
                   data-testid={`nav-${label.toLowerCase()}`}
                 >
                   <Icon className="w-4 h-4" />
-                  <span className="hidden lg:inline">{label}</span>
+                  <span className="hidden xl:inline">{label}</span>
+                </Button>
+              </Link>
+            );
+          })}
+          <div className="border-l border-border mx-1" />
+          {advancedItems.map(({ icon: Icon, label, href }) => {
+            const isActive = location === href;
+            return (
+              <Link key={href} href={href}>
+                <Button
+                  variant={isActive ? "default" : "ghost"}
+                  size="sm"
+                  className="flex items-center gap-1"
+                  data-testid={`nav-${label.toLowerCase()}`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
                 </Button>
               </Link>
             );
           })}
         </nav>
 
-        {/* Mobile Navigation - Icons only */}
-        <nav className="flex md:hidden items-center gap-1">
-          {navItems.map(({ icon: Icon, label, href }) => {
+        {/* Mobile Navigation - Icons only, limited to core items */}
+        <nav className="flex lg:hidden items-center gap-1">
+          {navItems.slice(0, 4).map(({ icon: Icon, label, href }) => {
             const isActive = location === href;
             return (
               <Link key={href} href={href}>
