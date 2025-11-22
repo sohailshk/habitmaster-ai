@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AppHeader } from "@/components/app-header";
-import { TrendingUp, Calendar, Target, Award } from "lucide-react";
+import { TrendingUp, Calendar, Target, Award, ArrowLeft } from "lucide-react";
 import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import type { Habit, HabitCompletion } from "@shared/schema";
 
