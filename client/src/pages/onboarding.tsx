@@ -33,12 +33,13 @@ export default function Onboarding() {
     setIsSubmitting(true);
     try {
       const res = await apiRequest("POST", "/api/identity", { statement: identityStatement });
+      if (!res.ok) throw new Error("Failed to save identity");
+      
       const newIdentity = await res.json();
       
-      // Set cache and refetch to ensure dashboard has fresh data
+      // Update cache immediately
       queryClient.setQueryData(["/api/identity"], newIdentity);
-      await queryClient.refetchQueries({ queryKey: ["/api/identity"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/identities"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/identity"] });
       
       toast({
         title: "Welcome to HabitX-Prime!",
@@ -46,7 +47,7 @@ export default function Onboarding() {
       });
       
       // Navigate to dashboard
-      setLocation("/dashboard");
+      setTimeout(() => setLocation("/dashboard"), 300);
     } catch (error) {
       console.error("Onboarding error:", error);
       toast({
@@ -54,7 +55,6 @@ export default function Onboarding() {
         description: "Failed to save identity. Please try again.",
         variant: "destructive",
       });
-    } finally {
       setIsSubmitting(false);
     }
   };
