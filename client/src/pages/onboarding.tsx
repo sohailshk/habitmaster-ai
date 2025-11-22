@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { Sparkles, Target, Zap } from "lucide-react";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Onboarding() {
@@ -33,11 +33,19 @@ export default function Onboarding() {
     setIsSubmitting(true);
     try {
       const res = await apiRequest("POST", "/api/identity", { statement: identityStatement });
-      await res.json();
+      const newIdentity = await res.json();
+      
+      // Immediately update the cache so dashboard shows the new identity
+      queryClient.setQueryData(["/api/identity"], newIdentity);
+      queryClient.invalidateQueries({ queryKey: ["/api/identities"] });
+      
       toast({
         title: "Welcome to HabitX-Prime!",
         description: "Your identity anchor has been set. Let's build some tiny habits!",
       });
+      
+      // Small delay to ensure UI updates before navigation
+      await new Promise(resolve => setTimeout(resolve, 500));
       setLocation("/dashboard");
     } catch (error) {
       console.error("Onboarding error:", error);
