@@ -27,6 +27,7 @@ export interface IStorage {
   // Identity
   getIdentity(): Promise<IdentityAnchor | undefined>;
   createIdentity(data: InsertIdentityAnchor): Promise<IdentityAnchor>;
+  updateIdentity(data: InsertIdentityAnchor): Promise<IdentityAnchor>;
   
   // Habits
   getHabits(): Promise<Habit[]>;
@@ -83,6 +84,15 @@ export class DbStorage implements IStorage {
   async createIdentity(data: InsertIdentityAnchor): Promise<IdentityAnchor> {
     const results = await db.insert(identityAnchors).values(data).returning();
     return results[0];
+  }
+
+  async updateIdentity(data: InsertIdentityAnchor): Promise<IdentityAnchor> {
+    const current = await this.getIdentity();
+    if (current) {
+      const results = await db.update(identityAnchors).set(data).where(eq(identityAnchors.id, current.id)).returning();
+      return results[0];
+    }
+    return await this.createIdentity(data);
   }
 
   // Habits

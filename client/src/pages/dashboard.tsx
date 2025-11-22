@@ -98,16 +98,21 @@ export default function Dashboard() {
         ) : identity && (
           <Card className="bg-gradient-to-r from-primary/10 via-chart-1/10 to-chart-2/10 border-2">
             <CardContent className="p-8">
-              <div className="flex items-start gap-4">
-                <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center">
-                  <Target className="w-8 h-8 text-primary" />
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start gap-4 flex-1">
+                  <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
+                    <Target className="w-8 h-8 text-primary" />
+                  </div>
+                  <div className="flex-1 space-y-2">
+                    <h2 className="text-sm font-medium text-muted-foreground">Your Identity</h2>
+                    <p className="text-2xl md:text-3xl font-semibold font-display leading-relaxed" data-testid="text-identity">
+                      {identity.statement}
+                    </p>
+                  </div>
                 </div>
-                <div className="flex-1 space-y-2">
-                  <h2 className="text-sm font-medium text-muted-foreground">Your Identity</h2>
-                  <p className="text-2xl md:text-3xl font-semibold font-display leading-relaxed" data-testid="text-identity">
-                    {identity.statement}
-                  </p>
-                </div>
+                <Button variant="outline" size="sm" onClick={() => setEditingIdentity(true)} data-testid="button-edit-identity">
+                  Edit
+                </Button>
               </div>
             </CardContent>
           </Card>

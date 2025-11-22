@@ -37,6 +37,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/identity", async (req, res) => {
+    try {
+      const data = insertIdentityAnchorSchema.parse(req.body);
+      const identity = await storage.updateIdentity(data);
+      res.json(identity);
+    } catch (error) {
+      res.status(400).json({ error: "Invalid identity data" });
+    }
+  });
+
   // Habit Routes
   app.get("/api/habits", async (req, res) => {
     try {
