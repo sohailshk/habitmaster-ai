@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
+import { AppHeader } from "@/components/app-header";
 import { 
   ArrowLeft, CheckCircle2, Calendar, Flame, TrendingUp, 
   Trophy, AlertCircle, Zap, ArrowUp, Share2, RefreshCw

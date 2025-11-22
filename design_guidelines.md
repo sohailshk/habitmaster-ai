@@ -1,17 +1,25 @@
 # HabitX-Prime Design Guidelines
 
-## Design Approach
+## Scientific Design Principles
 
-**Selected Approach**: Modern Productivity System with Data Visualization Focus
+**Cognitive Load Reduction**:
+- Hick's Law: Limit navigation choices to 5 core items, hide secondary features
+- Miller's Law: Max 7±2 visible items at once
+- Gestalt's Proximity: Group related information, separate unrelated content
+- Progressive Disclosure: Essential first, complexity hidden until needed
 
-Drawing inspiration from **Linear** (clean, efficient), **Notion** (modular cards), and **Streaks** (habit tracking excellence), combined with Material Design principles for data-heavy interfaces.
+**Visual Hierarchy** (based on importance):
+1. User identity/primary goal
+2. Today's habits (immediate action)
+3. Streaks and motivation
+4. Historical data and analytics
+5. Secondary features and settings
 
-**Core Principles**:
-- Clarity over decoration - data must be instantly readable
-- Modular card-based layouts for habit organization
-- Generous spacing to reduce cognitive load
-- Progressive disclosure for complex features
-- Motivational, identity-affirming visual hierarchy
+**Friction Reduction**:
+- Single-click access to primary actions
+- Consistent, predictable navigation
+- No context switching between sections
+- Clear visual feedback on every interaction
 
 ---
 
@@ -22,204 +30,249 @@ Drawing inspiration from **Linear** (clean, efficient), **Notion** (modular card
 - **Display**: Instrument Sans (600, 700) - Headlines, identity anchors
 - **Data/Metrics**: JetBrains Mono (500) - Streak counts, numbers
 
-**Hierarchy**:
-- Hero Headlines: text-5xl md:text-6xl font-bold (Instrument Sans)
-- Section Headers: text-3xl md:text-4xl font-semibold
-- Card Titles: text-xl font-semibold
-- Body Text: text-base leading-relaxed
-- Micro-copy/Labels: text-sm font-medium
-- Metric Numbers: text-4xl md:text-5xl font-bold (JetBrains Mono)
+**Hierarchy** (with contrast ratios ≥ 4.5:1):
+- Page Headlines: text-4xl md:text-5xl font-bold (Instrument Sans) - brand identity
+- Section Headers: text-2xl md:text-3xl font-semibold - page sections
+- Card Titles: text-lg font-semibold - component headers
+- Body Text: text-base leading-relaxed - primary content
+- Micro-copy/Labels: text-sm font-medium text-muted-foreground - secondary info
+- Metric Numbers: text-5xl md:text-6xl font-bold font-mono - key data points
 
 ---
 
 ## Layout System
 
-**Spacing Primitives**: Tailwind units of **2, 4, 6, 8, 12, 16, 20, 24**
+**Spacing Primitives** (consistent multiples of 4px):
+- Micro (2px): borders, minimal gaps
+- Tiny (4px): internal padding within components
+- Small (8px): tight component groups
+- Medium (12-16px): standard spacing between components
+- Large (24-32px): major section breaks
+- XL (40-48px): page-level vertical rhythm
 
-**Grid Strategy**:
-- Dashboard: 3-column grid (lg:grid-cols-3, md:grid-cols-2, base:grid-cols-1)
-- Habit Cards: 2-column on tablet+ (md:grid-cols-2)
-- Analytics: Flexible 2-3 column for charts
-- Mobile: Always single column, full-width cards
+**Container Widths** (semantic sizing):
+- Full width: Mobile-first single column
+- max-w-2xl (42rem): Onboarding, focused flows
+- max-w-4xl (56rem): Single habit/detail views
+- max-w-7xl (80rem): Dashboard, multi-column layouts
 
-**Container Widths**:
-- Main content: max-w-7xl mx-auto
-- Onboarding flows: max-w-2xl mx-auto
-- Modal dialogs: max-w-lg
+**Grid System**:
+- Mobile: 1 column, full padding
+- Tablet (md): 2 columns, consistent gaps
+- Desktop (lg): 3+ columns with max-w-7xl
+- Always: Gap of 6 units (24px)
 
-**Vertical Rhythm**:
-- Section padding: py-12 md:py-20
-- Card padding: p-6 md:p-8
-- Component spacing: space-y-6 to space-y-8
-- Tight groups: space-y-2 to space-y-4
+**Vertical Rhythm**: All spacing on 4px baseline grid
+
+---
+
+## Navigation System
+
+**Header Navigation** (Sticky, always accessible):
+- Left: App logo + name (Instrument Sans, text-lg)
+- Center: Primary nav (responsive - icon only on mobile, text+icon on desktop)
+- Right: Theme toggle + user actions
+- Height: h-16 (64px) for comfortable touch targets
+- Background: Semi-transparent with backdrop blur (backdrop-blur-sm)
+
+**Primary Navigation Items** (Core 5 - Hick's Law):
+1. Dashboard (home, overview)
+2. Create Habit (+ primary action)
+3. Templates (quick start)
+4. Analytics (insights)
+5. Achievements (motivation)
+
+**Secondary Navigation** (Access via dropdown/menu):
+- AI Coach
+- Financial
+- Settings
+
+**Mobile Navigation**:
+- Icons only in header (w-5 h-5)
+- Icons show current page with visual indicator (different color/bg)
+- Tooltips on hover/long-press
 
 ---
 
 ## Component Library
 
-### Navigation
-**Top Navigation Bar**:
-- Sticky header with blur backdrop effect
-- Logo + app name left-aligned
-- Icon-based quick actions (add habit, profile, settings) right-aligned
-- Height: h-16, padding px-6
-
-**Bottom Tab Bar** (Mobile):
-- Fixed bottom navigation with 4-5 core sections
-- Icons from Heroicons (outline default, solid when active)
-- Labels: text-xs mt-1
-
 ### Cards & Containers
 
-**Habit Cards**:
-- Rounded corners: rounded-2xl
-- Elevation: Subtle shadow (shadow-sm hover:shadow-md transition)
-- Padding: p-6
-- Border: border with subtle treatment
-- Layout: Flex column with header (habit name + difficulty badge), progress bar, streak indicator, action buttons
+**Habit Cards** (dashboard):
+- Layout: Vertical stack (name, metric, progress, actions)
+- Padding: p-4 (consistent 16px)
+- Border: 1px solid with subtle color
+- Background: Card background with no extra elevation
+- Hover: Subtle elevation (box-shadow increase) with scale transform (1.02x)
 
-**Stat Cards**:
-- Compact: p-4 to p-6
-- Large metric number (JetBrains Mono)
-- Label below metric: text-sm opacity-70
-- Optional icon: w-10 h-10 in top-right corner
+**Stat Cards** (dashboard sidebar):
+- Compact: p-6
+- Primary metric: text-5xl font-bold font-mono (center aligned)
+- Label: text-sm text-muted-foreground (below metric)
+- Optional icon: w-12 h-12 in corner
+- No border, minimal styling
+
+**Content Cards** (pages):
+- Consistent padding: p-6
+- Clear title + description
+- Organized content with proper section breaks (Separator)
+- Action buttons at bottom-right or inline
 
 **Onboarding Cards**:
-- Centered: max-w-md mx-auto
-- Generous padding: p-8 md:p-10
-- Progress indicator at top
-- Single primary action button at bottom
+- Centered: max-w-2xl mx-auto
+- Padding: p-8
+- Progress bar at top (shows step/totalSteps)
+- Clear step indication
+- Single primary action at bottom
 
 ### Forms & Inputs
 
 **Input Fields**:
-- Height: h-12 for text inputs
-- Padding: px-4 py-3
-- Border radius: rounded-lg
-- Border: 2px solid with focus states
-- Label above: text-sm font-medium mb-2
+- Height: h-10 (40px) - proper touch target
+- Padding: px-3 py-2
+- Border: 1px solid, focused: 2px solid primary
+- Border radius: rounded-md
+- Label: text-sm font-medium mb-2 (above input)
+- Spacing between fields: space-y-4
 
-**Buttons**:
-- Primary: px-6 py-3, rounded-lg, font-semibold
-- Secondary: Same size, outlined style
-- Icon buttons: w-10 h-10, rounded-full
-- Small buttons: px-4 py-2, text-sm
+**Select/Dropdown**:
+- Same height and styling as inputs
+- Clear visual indicator for current selection
+- All options clearly visible, no truncation
 
-**Toggle Switches**: h-6 w-11 for standard toggles (habit completion)
+**Buttons** (consistent min-h-10):
+- Primary: bg-primary, text-primary-foreground, px-4 py-2.5
+- Secondary: bg-secondary, text-secondary-foreground, px-4 py-2.5
+- Ghost: No background, hover: subtle elevation
+- Icon buttons: w-10 h-10, centered content
+- Always have visible focus indicator (ring-2)
+
+**Text Areas**:
+- Minimum height: h-24 (96px)
+- Consistent with input styling
+- Resize handle in bottom-right
 
 ### Data Visualizations
 
 **Calendar Heatmap**:
-- Grid of squares: Each day = rounded square (6x6 to 8x8 pixels)
-- Intensity gradient: 4-5 levels from barely visible to fully saturated
-- Tooltips on hover showing date + completion details
-- Month labels above, weekday labels on left
+- Grid of squares: 8x10 (80 days)
+- Each day: w-3 h-3, rounded-sm
+- Colors: 5 levels from muted to chart-2
+- Hover tooltip with date
+- Labels: Month (top), Day of week (left)
 
 **Progress Bars**:
-- Height: h-2 for thin bars, h-3 for prominent
+- Height: h-2 (thin, non-intrusive)
 - Rounded: rounded-full
-- Track + filled portion with smooth transition
+- Animated: transition-all duration-500
 
 **Streak Counter**:
-- Large circular badge design
-- Number centered: text-3xl font-bold (JetBrains Mono)
-- "Day Streak" label below: text-xs uppercase tracking-wide
+- Display: Large text (text-6xl) in center
+- Context: Card with icon (Flame for fire emoji alternative)
+- Label: text-sm uppercase
 
-**Charts** (via Chart.js):
-- Line charts for trend analysis
-- Bar charts for weekly comparison
-- Donut charts for category breakdown
-- Consistent sizing: h-64 to h-80 containers
+**Charts** (Recharts):
+- Container: h-64
+- Responsive: ResponsiveContainer with 100% width
+- Legends below chart
+- Tooltips on hover
+- No 3D effects, flat design
 
 ### Special Components
 
-**Identity Anchor Section**:
-- Full-width banner or hero card
-- Large inspirational quote styling
-- User's chosen identity statement: text-2xl md:text-3xl font-semibold
-- Optional avatar/icon: w-16 h-16
+**Identity Banner** (top of dashboard):
+- Full width card with gradient background
+- User's statement: text-3xl font-bold
+- Icon: w-16 h-16 in top-left
+- Padding: p-8
+- Purpose: Constant reminder, top visual hierarchy
 
-**Tiny Habit Creator**:
-- Step-by-step wizard layout
-- Large, friendly form inputs
-- "Tiny Version" prominently displayed with visual indicator (badge: "Start Here")
-- Scaling slider with 3 size options visualized
+**Habit Loop Card**:
+- 4 sections: Cue → Routine → Reward + If-Then (optional)
+- Separated by Separator components
+- Cue type clearly indicated
+- Right-aligned section labels (text-sm font-medium text-muted-foreground)
 
-**If-Then Builder**:
-- Two-panel layout: "IF [trigger]" + "THEN [action]"
-- Dropdown selects for cue types
-- Visual connector between panels (arrow or line)
-
-**Compounding Visualizer**:
-- Animated graph showing exponential growth curve
-- Time slider to project future results
-- Before/after comparison cards
-
-**Relapse Recovery Panel**:
-- Non-judgmental tone in copy
-- Shame-free messaging: "Everyone misses days"
-- Micro fallback suggestions in pill buttons
-- Quick restart action: Large "Resume Streak" button
-
-### Modals & Overlays
-
-**Modal Dialogs**:
-- Centered with backdrop: backdrop-blur-sm
-- Max width: max-w-lg to max-w-2xl
-- Close button: Absolute top-right, p-2
-- Action buttons at bottom-right
-
-**Notification Toast**:
-- Fixed top-right or bottom-center
-- Auto-dismiss after 3-5 seconds
-- Icon + message + optional action
-- Slide-in animation
+**Completion History**:
+- Reverse chronological order
+- Compact display: date + time + badges
+- Undo button on hover (visibility:hidden toggle, not display:none)
+- Max height with scroll (max-h-64)
 
 ---
 
-## Images
+## Color Usage
 
-### Hero Section
-**Large hero image**: Full-width background image showing someone achieving their goals (exercising, reading, meditating - lifestyle imagery that's aspirational but relatable)
-- Treatment: Gradient overlay from transparent to solid at bottom
-- Height: min-h-[60vh] on desktop, min-h-[50vh] on mobile
-- Buttons overlaid with backdrop-blur-md background treatment
+**Light Mode**:
+- Background: Warm white (210 5% 98%)
+- Card: Slightly darker white (210 5% 96%)
+- Text: Dark blue-gray (210 6% 12%)
+- Primary: Vibrant blue (217 91% 48%)
+- Muted: Cool gray (210 8% 86%)
+- Success: Bright green (142 76% 36%)
+- Warning: Orange (32 95% 42%)
+- Danger: Red (0 84% 42%)
 
-### Feature Icons
-Use Heroicons (solid) for feature indicators throughout the app - no custom illustrations needed
+**Dark Mode**:
+- Background: Deep blue-black (217 32% 6%)
+- Card: Slightly lighter (217 32% 11%)
+- Text: Bright, cool white (210 8% 95%)
+- Primary: Bright blue (217 91% 58%)
+- Muted: Cool gray (217 32% 20%)
+- Charts: Brighter versions for contrast
+- Borders: Subtle blue tint (217 32% 18%)
 
-### Empty States
-Placeholder illustrations for empty habit lists, analytics without data - simple, friendly vector graphics (can use illustrations from unDraw or similar free resources)
-
----
-
-## Animations
-
-**Minimal & Purposeful**:
-- Habit completion: Checkmark bounce + confetti burst (particle effect)
-- Streak milestone: Number count-up animation
-- Card hover: Subtle lift (translateY(-2px))
-- Page transitions: Fade in content (duration-300)
-- Progress bars: Width transition (transition-all duration-500)
-- Chart animations: Staggered entrance on load
-
-**NO**: Continuous animations, distracting parallax, auto-playing content
+**Contrast Requirements**:
+- Text on background: ≥ 7:1 (AAA standard)
+- Button text: ≥ 4.5:1 (AA standard)
+- Icons: ≥ 3:1 minimum
 
 ---
 
-## Accessibility
+## Interaction Design
 
-- All interactive elements: min-height of 44px (touch target)
-- Focus states: 2px offset ring on all interactive elements
-- ARIA labels for icon-only buttons
-- Keyboard navigation: Logical tab order, Enter to submit
-- Form validation: Inline error messages, aria-invalid states
-- Sufficient contrast ratios for all text (WCAG AA minimum)
+**Click/Touch Targets**: Minimum 44x44px (h-11, h-10 acceptable with padding)
+
+**Hover States**:
+- Desktop: Subtle elevation + 1-2% color shift
+- Mobile: No hover, use active state on tap
+- Duration: 150ms transition-all
+
+**Active States**:
+- Navigation: Highlighted with primary color + background
+- Buttons: Darker color + slight scale (0.98x)
+- Cards: Elevation increase + shadow expansion
+
+**Loading States**:
+- Show skeleton screens for data lists
+- Disable buttons with opacity + cursor-not-allowed
+- Loading spinners centered with message
+
+**Empty States**:
+- Large icon
+- Helpful message explaining state
+- CTA to create/add content
+- Consistent styling across app
 
 ---
 
-**Mobile-First Breakpoints**:
-- Mobile: base (< 640px)
-- Tablet: md: (768px+)
-- Desktop: lg: (1024px+)
-- Wide: xl: (1280px+)
+## Spacing Checklist
+
+- ✅ All navigation buttons: min-h-10 minimum
+- ✅ Card padding: Consistent p-4 or p-6
+- ✅ Section gaps: space-y-6 to space-y-8
+- ✅ Component groups: space-y-4 or space-x-2
+- ✅ Tight sections: space-y-2
+- ✅ Vertical rhythm: 4px baseline grid
+
+---
+
+## Consistency Checklist
+
+- ✅ Input height consistency: All text inputs h-10
+- ✅ Button height consistency: All buttons min-h-10
+- ✅ Card padding: All cards p-6 or p-4
+- ✅ Navigation: Always sticky, always 5 core items
+- ✅ Colors: Same semantic usage throughout
+- ✅ Typography: Hierarchy consistent across pages
+- ✅ Spacing: Multiples of 4px only
