@@ -16,6 +16,8 @@ import type { Habit, HabitCompletion, IdentityAnchor } from "@shared/schema";
 export default function Dashboard() {
   const { data: identity, isLoading: identityLoading } = useQuery<IdentityAnchor>({
     queryKey: ["/api/identity"],
+    staleTime: 0,
+    gcTime: 0,
   });
 
   const { data: habits, isLoading: habitsLoading } = useQuery<Habit[]>({
