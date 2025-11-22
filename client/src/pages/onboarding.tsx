@@ -35,8 +35,9 @@ export default function Onboarding() {
       const res = await apiRequest("POST", "/api/identity", { statement: identityStatement });
       const newIdentity = await res.json();
       
-      // Immediately update the cache so dashboard shows the new identity
+      // Set cache and refetch to ensure dashboard has fresh data
       queryClient.setQueryData(["/api/identity"], newIdentity);
+      await queryClient.refetchQueries({ queryKey: ["/api/identity"] });
       queryClient.invalidateQueries({ queryKey: ["/api/identities"] });
       
       toast({
@@ -44,8 +45,7 @@ export default function Onboarding() {
         description: "Your identity anchor has been set. Let's build some tiny habits!",
       });
       
-      // Small delay to ensure UI updates before navigation
-      await new Promise(resolve => setTimeout(resolve, 500));
+      // Navigate to dashboard
       setLocation("/dashboard");
     } catch (error) {
       console.error("Onboarding error:", error);
