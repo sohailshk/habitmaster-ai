@@ -89,8 +89,11 @@ export class DbStorage implements IStorage {
   }
 
   async createIdentity(data: InsertIdentityAnchor): Promise<IdentityAnchor> {
-    const isFirst = (await db.select().from(identityAnchors)).length === 0;
-    const results = await db.insert(identityAnchors).values({ ...data, isActive: isFirst }).returning();
+    // Check if there's an active identity
+    const activeIdentity = await db.select().from(identityAnchors).where(eq(identityAnchors.isActive, true)).limit(1);
+    // If no active identity, make this one active
+    const shouldBeActive = activeIdentity.length === 0;
+    const results = await db.insert(identityAnchors).values({ ...data, isActive: shouldBeActive }).returning();
     return results[0];
   }
 
